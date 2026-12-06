@@ -1160,15 +1160,17 @@ The GUI is for thinking; headless mode is for scale. And three more Ghidra featu
 
 ```bash
 GHIDRA=~/tools/ghidra_12.2_PUBLIC
+mkdir -p /tmp/ghidra-proj    # analyzeHeadless requires the project parent directory to exist
+
 # Import every file in bins/, analyze, run a Java script on each, then delete the temporary project
-$GHIDRA/support/analyzeHeadless /tmp/ghidra-proj batch \
-    -import ~/re-lab/bins/* \
+"$GHIDRA"/support/analyzeHeadless /tmp/ghidra-proj batch \
+    -import ~/re-lab/bins \
     -scriptPath ~/ghidra_scripts \
     -postScript ListBigFunctions.java \
     -deleteProject
 
 # Python 3 scripts: the same arguments through pyghidraRun in headless mode (-H)
-$GHIDRA/support/pyghidraRun -H /tmp/ghidra-proj batch \
+"$GHIDRA"/support/pyghidraRun -H /tmp/ghidra-proj batch \
     -import ~/re-lab/keycheck \
     -scriptPath ~/ghidra_scripts \
     -postScript xref_report.py
