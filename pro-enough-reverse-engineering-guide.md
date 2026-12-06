@@ -537,7 +537,7 @@ b     loop
 
 Same algorithm, same shape, different spelling. Ghidra's decompiler output for both will be nearly identical, which is exactly why decompilers are so valuable across architectures.
 
-> **Try It Yourself (5 mins):** On any Linux machine, install the cross compiler (`sudo apt install gcc-aarch64-linux-gnu`) and compile `six.c` from Section 9 with `aarch64-linux-gnu-gcc -O1 -c six.c`. Disassemble with `aarch64-linux-gnu-objdump -d six.o`. Find `w0`–`w6` and the stack load for the seventh argument. (On an Apple Silicon Mac, `clang -O1 -c six.c && objdump -d six.o` does it natively.)
+> **Try It Yourself (5 mins):** On any Linux machine, install the cross compiler (`sudo apt install gcc-aarch64-linux-gnu`) and compile `six.c` from Section 9 with `aarch64-linux-gnu-gcc -O1 -c six.c`. Disassemble with `aarch64-linux-gnu-objdump -d six.o`. Notice that unlike x86-64, all seven arguments fit in registers `w0`–`w6` with **no** stack load, because AAPCS64 has eight argument registers (`w0`–`w7`). Now add two more parameters (`int h, int i`) and recompile to see the ninth argument (`i`) load from `[sp]`. (On an Apple Silicon Mac, `clang -O1 -c six.c && objdump -d six.o` does it natively.)
 
 ---
 
