@@ -1786,7 +1786,7 @@ def hash_name(name: bytes) -> int:
     return h
 
 name = sys.argv[1].encode()[:15]              # the program keeps at most 15 characters
-tier = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+tier = (int(sys.argv[2]) if len(sys.argv) > 2 else 0) & 0xFF  # mirrors (uint8_t) cast
 print(f"{((hash_name(name) ^ 0xC0FFEE) + tier) & 0xFFFFFFFF:x}")
 ```
 ```bash
