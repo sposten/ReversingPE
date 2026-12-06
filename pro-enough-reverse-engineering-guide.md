@@ -643,12 +643,13 @@ A `switch` with several dense cases often becomes a **jump table**: an array of 
 ```nasm
 cmp   edi, 0x4
 ja    default                    ; out of range 0..4 -> default
+mov   ecx, edi                   ; copy and zero-extend index to 64-bit rcx
 lea   rdx, [rip + table]         ; address of the jump table
 movsxd rcx, dword ptr [rdx + 4*rcx]   ; load the offset for this case
 add   rcx, rdx
 jmp   rcx                        ; indirect jump into the right case
 ```
-The bounds check (`cmp`/`ja`) tells you how many cases there are. The table itself is *data* sitting in the code section, and a naive linear disassembler like `objdump` will try to decode it as instructions and print garbage like `loope` and `<unknown>`. Ghidra usually recognizes the table and rebuilds a clean `switch`. When it doesn't, you'll see a warning like "Could not recover jumptable" (Section 39 covers the fix).
+The bounds check (`cmp`/`ja`) tells you how many cases there are. On Linux x86-64 ELF, compilers typically place the table in `.rodata`; on other targets (such as macOS Mach-O or ARM), the table sits inline as *data* inside the code section, where a naive linear disassembler like `objdump` tries to decode it as instructions and prints garbage like `loope` and `<unknown>`. Ghidra usually recognizes the table and rebuilds a clean `switch`. When it doesn't, you'll see a warning like "Could not recover jumptable" (Section 39 covers the fix).
 
 #### Structs
 A struct is just a base pointer plus fixed offsets:
