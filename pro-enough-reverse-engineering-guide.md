@@ -1815,12 +1815,12 @@ pwndbg ./keycheck          # or: gdb -q ./keycheck
 pwndbg> breakrva 0x124e
 pwndbg> run alex 1234 0
 ...
- RAX  0x4d2
+ RAX  0x1234
  RDX  0xe14dc41
 ...
  ► 0x55555555524e    cmp    eax, edx
 ```
-`0x4d2` is 1234, the serial you typed; the other register holds `0xe14dc41`, the expected serial for "alex," tier 0, exactly what the keygen prints for `python3 keygen.py alex 0`. (Which register holds which depends on your compiler; pwndbg's context shows both.) Two more checks worth doing:
+`0x1234` is the hex serial you typed (parsed in base 16 by `strtoul`); the other register holds `0xe14dc41`, the expected serial for "alex," tier 0, exactly what the keygen prints for `python3 keygen.py alex 0`. (Which register holds which depends on your compiler; pwndbg's context shows both.) Two more checks worth doing:
 
 ```text
 pwndbg> x/s $rdi            # at a breakpoint on check_license's first instruction: the user name
