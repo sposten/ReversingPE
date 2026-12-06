@@ -18,6 +18,14 @@ A friendly, practical, legal-first introduction to software reverse engineering 
 6. **Part 6: The Crackme Project, End to End** — Write and strip your own C crackme, reverse it in Ghidra (find main, recover the check, retype the struct, script it, write a keygen), confirm it in gdb, do it again with ReVa; practice resources, real-world curveballs, and a "Something broke" troubleshooting playbook.
 7. **Appendix A:** Cheat sheet grouped by job. **Appendix B:** A–Z glossary. **Appendix C:** Books, docs, channels, communities and practice platforms.
 
+## Read It Online
+
+The latest edition of this guide, and the rest of the series, is free at **[proenough.com/guides](https://proenough.com/guides/)**.
+
+## Suggest a Change
+
+Corrections and improvements are welcome. [Open an issue](../../issues/new/choose) to flag a mistake, or send a pull request that edits `pro-enough-reverse-engineering-guide.md` (the HTML and PDF are rebuilt after merging). See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the details.
+
 ## Build
 
 ```bash
