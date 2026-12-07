@@ -1271,7 +1271,7 @@ A **system call** is a request from a program to the kernel: open a file, read, 
 ```bash
 strace -f -e trace=file,network ./program        # file and network syscalls, following child processes
 strace -f -o trace.log ./program                 # everything, to a file
-strace -p 1234                                   # attach to a running process
+sudo strace -p 1234                              # attach to a running process (Ubuntu's ptrace_scope blocks non-root attach)
 ```
 ```text
 openat(AT_FDCWD, "/home/alex/.config/app/settings.json", O_RDONLY) = -1 ENOENT (No such file or directory)
@@ -1288,7 +1288,8 @@ That one line answers "where does it look for its config?" without opening Ghidr
 **Frida** injects a JavaScript engine into a running process so you can hook functions, read and change arguments, and replace return values, all without recompiling. It works on Linux, Windows, macOS, Android and iOS, which makes it a favorite for mobile app research.
 
 ```bash
-pip install frida-tools
+# On Ubuntu 24.04+, install CLI tools via pipx/uv or inside a python3 -m venv (bare pip is blocked by PEP 668)
+pipx install frida-tools                 # or: uv tool install frida-tools
 frida-trace -i "strlen" -f ./program     # auto-generates hook stubs that log each call
 ```
 A small hand-written hook looks like this (Frida 17 API):
