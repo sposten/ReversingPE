@@ -1122,21 +1122,26 @@ from ghidra.app.decompiler import DecompInterface
 
 WATCH = {"strcmp", "strncmp", "memcmp", "strlen", "strtoul", "puts", "printf"}
 
+fm = currentProgram.getFunctionManager()
 callers = {}
-for func in currentProgram.getFunctionManager().getFunctions(True):
-    if func.getName() in WATCH:                       # import thunks carry the import's name
+# Check both local/thunk functions (ELF/Mach-O PLT) and pure external imports (PE IAT / -fno-plt).
+for func in list(fm.getFunctions(True)) + list(fm.getExternalFunctions()):
+    if func.getName() in WATCH:
         for ref in getReferencesTo(func.getEntryPoint()):
             caller = getFunctionContaining(ref.getFromAddress())
-            if caller is not None:
+            if caller is not None and not caller.isThunk():
                 callers.setdefault(caller, set()).add(func.getName())
 
 ifc = DecompInterface()
-ifc.openProgram(currentProgram)
-for caller, names in sorted(callers.items(), key=lambda kv: kv[0].getEntryPoint().getOffset()):
-    print("== %s @ %s calls %s" % (caller.getName(), caller.getEntryPoint(), ", ".join(sorted(names))))
-    result = ifc.decompileFunction(caller, 30, monitor)
-    if result.decompileCompleted():
-        print(result.getDecompiledFunction().getC())
+try:
+    ifc.openProgram(currentProgram)
+    for caller, names in sorted(callers.items(), key=lambda kv: kv[0].getEntryPoint().getOffset()):
+        print("== %s @ %s calls %s" % (caller.getName(), caller.getEntryPoint(), ", ".join(sorted(names))))
+        result = ifc.decompileFunction(caller, 30, monitor)
+        if result.decompileCompleted():
+            print(result.getDecompiledFunction().getC())
+finally:
+    ifc.dispose()    # always free the native decompiler subprocess
 ```
 
 Save it in `~/ghidra_scripts`, refresh the Script Manager, and run it on any program. You'll use it again in Part 6.
@@ -1764,12 +1769,14 @@ for ins in listing.getInstructions(True):
     if not hit:
         continue
     check = getFunctionContaining(ins.getAddress())
+    if check is None:
+        continue
     check.setName("check_license", SourceType.USER_DEFINED)
     check.setComment("serial == (hash_name(user) ^ 0xC0FFEE) + tier")
     print("check_license at %s (constant used at %s)" % (check.getEntryPoint(), ins.getAddress()))
-    # The first function it calls is the hash.
+    # getCalledFunctions returns an unordered Set; hash_name is the only local (non-import) callee.
     for callee in check.getCalledFunctions(monitor):
-        if not callee.isThunk():                      # skip library thunks like strlen
+        if not callee.isThunk() and not callee.isExternal():  # skip library imports like strlen
             callee.setName("hash_name", SourceType.USER_DEFINED)
             print("hash_name at %s" % callee.getEntryPoint())
     break
