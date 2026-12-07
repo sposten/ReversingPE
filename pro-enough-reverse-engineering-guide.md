@@ -1369,14 +1369,14 @@ flowchart TD
     H["Host computer (never runs samples)"] --> HV["Hypervisor"]
     HV --> W["Windows analysis VM (FLARE-VM)"]
     HV --> R["Linux VM (REMnux): fake internet, tools"]
-    W -- "isolated host-only or internal network" --> R
+    W -- "isolated internal network (no host NIC)" --> R
     R -- "no route" --x I["Real internet and home network"]
 ```
 
 #### The rules
 1. **Dedicated VMs.** Use a Windows VM with **FLARE-VM** (Mandiant's script that installs a standard Windows reversing toolkit; follow the README on its GitHub page exactly, in a fresh throwaway VM) and/or **REMnux** (a Linux distribution for malware analysis, currently based on Ubuntu 24.04, available as a ready-made virtual appliance or via its installer).
 2. **Snapshot before, revert after.** Every sample runs from a clean snapshot. Revert when done, every time.
-3. **No network to the real world.** Use host-only or internal VM networking. If the sample needs "internet," give it a fake one: REMnux can run **INetSim**, which answers DNS, HTTP and other protocols with canned responses, and **FakeNet-NG** does the same on Windows.
+3. **No network to the real world—or the host.** Put your analysis VMs on an **internal network** (called "Internal Network" in VirtualBox, "LAN Segment" in VMware) with no host adapter. Avoid **host-only** networking for live malware: host-only gives your host OS an IP on the same virtual subnet, letting scanning or worm-like samples reach services listening on your host. If the sample needs "internet," give it a fake one on that internal network: REMnux can run **INetSim**, which answers DNS, HTTP and other protocols with canned responses, and **FakeNet-NG** does the same on Windows.
 4. **No shared folders, clipboard or drag-and-drop** between host and analysis VM. Turn them off in the VM settings.
 5. **Handle samples defanged.** Store them in password-protected archives (the community convention is the password `infected`), and rename them with extensions like `.malware` so nobody double-clicks them.
 6. **Get samples from research sources** such as MalwareBazaar, never from live attacks against people.
@@ -1386,7 +1386,7 @@ flowchart TD
 > [!CAUTION]
 > **The most common lab failure isn't an exotic VM escape; it's a shortcut.** Running "just one quick test" on the host, leaving a shared folder enabled, or bridging the network to download one more tool. Make the safe path the easy path.
 
-> **Try It Yourself (20 mins):** Import the REMnux virtual appliance into your hypervisor, set its network adapter to host-only, take a snapshot, and run `inetsim` (see the REMnux docs for starting it). From a second VM on the same host-only network, `curl http://<remnux-ip>/` and see INetSim's fake page. No malware needed to practice the setup.
+> **Try It Yourself (20 mins):** Import the REMnux virtual appliance into your hypervisor, attach its network adapter to an **internal network** (or VMware LAN Segment) with static IPs (e.g., `198.51.100.10` for REMnux and `198.51.100.20` for a second VM), take a snapshot, and run `inetsim` (see the REMnux docs for starting it). From the second VM on the same internal network, `curl http://198.51.100.10/` and see INetSim's fake page. No malware needed to practice the setup.
 
 ---
 
