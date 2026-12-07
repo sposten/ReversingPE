@@ -1362,7 +1362,7 @@ When you spot one during analysis, note it, and in your isolated lab either step
 > [!WARNING]
 > **Packed means "assume it's hostile."** A packed binary from an unknown source belongs in the malware lab (Section 28), not on your daily VM.
 
-> **Try It Yourself (10 mins):** Pack your own `hello`: `sudo apt install upx-ucl`, then `upx -o hello.upx hello`. Compare `strings`, `readelf -S` and DIE's entropy for both. Open `hello.upx` in Ghidra and see how little it finds. Finally `upx -d hello.upx -o hello.unpacked` and confirm it matches the original's behavior.
+> **Try It Yourself (10 mins):** Pack your statically linked `hello-static` from Section 5 (tiny dynamic `hello` is too small for UPX to compress; rebuild with `gcc -static hello.c -o hello-static` if needed): `sudo apt install upx-ucl`, then `upx -o hello-static.upx hello-static`. Compare `strings`, `readelf -S` and DIE's entropy for both. Open `hello-static.upx` in Ghidra and see how little it finds. Finally `upx -d hello-static.upx -o hello-static.unpacked` and confirm it matches the original's behavior.
 
 ---
 
