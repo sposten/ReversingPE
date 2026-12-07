@@ -1236,11 +1236,11 @@ As always with `curl | sh`, glance at the script first if you can (the Linux gui
 | Backtrace | `bt` | Who called this? |
 
 #### Lining up Ghidra and the debugger
-Ghidra loads a Linux PIE at `0x00100000`; `gdb` disables ASLR by default and loads it at `0x555555554000`. So:
+Ghidra loads a Linux PIE at `0x00100000`. Under `gdb` (which disables ASLR by default), check the program's first mapping with `info proc mappings` (or `vmmap` in pwndbg) to get its `runtime_base`—typically `0x555555554000` on x86-64 Linux, or a different base such as `0xaaaaaaaa0000` on ARM64 Linux:
 
-> runtime address = `0x555555554000` + (Ghidra address − `0x100000`)
+> runtime address = `runtime_base` + (Ghidra address − `0x100000`)
 
-A Ghidra address of `0x00101269` becomes `0x555555555269`. Two shortcuts: pwndbg's `breakrva 0x1269` sets a breakpoint at an offset from the binary's base, and in Ghidra you can **Window → Memory Map → Set Image Base** (the house icon) to `0x555555554000` so the addresses match exactly.
+On x86-64, a Ghidra address of `0x00101269` becomes `0x555555555269`. Two shortcuts: pwndbg's `breakrva 0x1269` sets a breakpoint at an offset from the binary's base automatically, and in Ghidra you can **Window → Memory Map → Set Image Base** (the house icon) to match `runtime_base` directly.
 
 #### `lldb` on macOS
 On a Mac, `lldb` is the native debugger (it comes with Xcode's command-line tools). Same ideas, different words:
@@ -2010,14 +2010,14 @@ Grouped by job. Section numbers point to the full story.
 | Registers | `i r` | `register read` |
 | Memory | `x/16xb $rsp`, `x/s $rdi` | `x/16xb $sp`, `x/s $x0` |
 | Memory map | `vmmap` | `image list` |
-| Syscalls | `strace -f -e trace=file,network ./bin` | (macOS: `dtruss`, needs SIP changes) |
+| Syscalls | `strace -f -e trace=file,network ./bin` | (macOS: `eslogger`, Xcode Instruments, or `frida-trace`) |
 | Library calls | `ltrace ./bin` | |
 | Hook functions | `frida-trace -i "strlen" -f ./bin` | same |
 
 ### Address Math
 | Task | Formula |
 | :--- | :--- |
-| Ghidra (Linux PIE) → gdb (no ASLR) | `0x555555554000 + (ghidra − 0x100000)` |
+| Ghidra (Linux PIE) → gdb | `runtime_base + (ghidra − 0x100000)` (`runtime_base` is typically `0x555555554000` on x86-64; check `vmmap`) |
 | PE RVA → virtual address | `ImageBase + RVA` |
 
 ### AI-Assisted (Sections 29–31)
